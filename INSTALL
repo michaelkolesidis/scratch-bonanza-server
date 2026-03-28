@@ -1,0 +1,1 @@
+yarn add cors express && yarn add -D @types/cors @types/express @types/node @types/supertest ts-node-dev typescript

@@ -1,13 +1,12 @@
-// Check if the "crypto" module is available
-let crypto: any;
+import { randomInt } from 'node:crypto';
 
-try {
-  crypto = require("node:crypto");
-} catch (err) {
-  console.error(
-    "WARNING: crypto support is disabled and Math.random() will be used instead!"
-  );
-}
+const ODDS = [
+  { value: 0, threshold: 50 }, // 50%
+  { value: 1, threshold: 80 }, // 30%
+  { value: 10, threshold: 95 }, // 15%
+  { value: 100, threshold: 99 }, // 4%
+  { value: 1000, threshold: 100 }, // 1%
+];
 
 /*
  * API endpoint to fetch a scratchcard.
@@ -15,42 +14,18 @@ try {
  * Generates an array of values for the scratchcard.
  * Each value represents the reward amount for a specific scratch area.
  */
-export function getValues(): (0 | 1 | 10 | 100 | 1000)[] {
+
+export function getValues(): number[] {
   // Array to store the generated values
-  const values: (0 | 1 | 10 | 100 | 1000)[] = [];
+  const values: number[] = [];
 
   // Generate values for each position on the scratchcard
   for (let i = 0; i < 4; i++) {
-    let randomNumber: number;
+    // Generates a whole number between 0 and 99
+    const roll = randomInt(0, 100);
 
-    // Use crypto library for random number generation if available
-    if (crypto && crypto.randomBytes) {
-      const randomBytes = crypto.randomBytes(4);
-      randomNumber = randomBytes.readUInt32BE(0) / Math.pow(2, 32);
-    } else {
-      // Fallback to Math.random() if crypto support is disabled
-      randomNumber = Math.random();
-    }
-
-    // Value  Probability
-    // 0      50%   0.5
-    // 1      30%   0.3
-    // 10     15%   0.15
-    // 100     4%   0.04
-    // 1000    1%   0.01
-
-    // Assign a reward value based on the generated random number
-    if (randomNumber < 0.5) {
-      values.push(0);
-    } else if (randomNumber < 0.8) {
-      values.push(1);
-    } else if (randomNumber < 0.95) {
-      values.push(10);
-    } else if (randomNumber < 0.99) {
-      values.push(100);
-    } else {
-      values.push(1000);
-    }
+    const result = ODDS.find((o) => roll < o.threshold);
+    values.push(result ? result.value : 0);
   }
 
   return values;

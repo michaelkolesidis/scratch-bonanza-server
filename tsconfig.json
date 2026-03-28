@@ -2,16 +2,17 @@
   "ts-node": { "files": true },
   "compilerOptions": {
     "target": "es2018",
-    "module": "commonjs",
+    "module": "node16",
+    "moduleResolution": "node16",
+    "rootDir": "./src",
     "strict": true,
     "esModuleInterop": true,
     "declaration": true,
-    "moduleResolution": "node",
-    "lib": ["dom", "esnext"],
+    "lib": ["esnext"],
     "sourceMap": true,
     "outDir": "dist",
     "skipLibCheck": true
   },
   "exclude": ["node_modules"],
-  "include": ["./src"]
+  "include": ["src/**/*"]
 }
